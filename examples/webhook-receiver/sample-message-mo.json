@@ -1,0 +1,14 @@
+{
+  "event": "message",
+  "message": {
+    "messageId": "4aab1947-7a34-4efe-8c51-e9c8f9b1412b",
+    "omniTransactionId": "57f29fdd-1127-45b3-a7d5-260a831a4662",
+    "timestamp": "2023-09-08T15:30:00Z",
+    "channel": "SMS",
+    "senderId": "2813380676",
+    "contact": "8172958708",
+    "payload": {
+      "text": "test SMS"
+    }
+  }
+}

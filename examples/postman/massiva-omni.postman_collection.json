@@ -1,0 +1,296 @@
+{
+  "info": {
+    "name": "Massiva OMNI_API",
+    "_postman_id": "f7e4b8e3-omni-collection-0001",
+    "description": "Postman collection for the Massiva OMNI_API.\n\nReference: https://dev.massiva.com/\n\n## Setup\n1. Create a Postman environment with these variables:\n   - baseUrl: https://client.massiva.com/api/v1\n   - apiKey: <your X-API-Key>\n   - toPhone: 905063565285\n   - toEmail: alex@example.com\n   - toFcmToken: cpRLb7mHS...\n   - smsSender: MASSIVA\n   - waSender: 1234567890\n   - waNamespace: 9b6b4fcb_da19_4a26_8fe8_78074a91b584\n   - waTemplateName: verification_code\n   - rcsSender: 104594471418892442531\n   - viberSender: MyBrand\n   - emailSender: email_fromAlex\n   - tgSender: transit\n   - pushSender: push_dev\n   - ttsSender: 905063565285\n   - webhook: https://webhook.site/yourId\n2. Run requests in order — Bootstrap, then Send, then Status.\n\n## Channel availability\n\nAs of May 2026 only the **SMS** (channel `1`) and **Telegram Gateway** (channel `8`) channels are active on the platform. Requests under the \"Send\", \"Omnimessages\" and \"Templates by channel\" folders that target other channels will be rejected until **Q3 2026** activation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key",   "value": "X-API-Key",       "type": "string" },
+      { "key": "value", "value": "{{apiKey}}",      "type": "string" },
+      { "key": "in",    "value": "header",          "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl",       "value": "https://client.massiva.com/api/v1" },
+    { "key": "apiKey",        "value": "" },
+    { "key": "toPhone",       "value": "905063565285" },
+    { "key": "toEmail",       "value": "alex@example.com" },
+    { "key": "toFcmToken",    "value": "cpRLb7mHSWa8TVaebL5xe7:APA91bGSly..." },
+    { "key": "smsSender",     "value": "MASSIVA" },
+    { "key": "waSender",      "value": "1234567890" },
+    { "key": "waNamespace",   "value": "9b6b4fcb_da19_4a26_8fe8_78074a91b584" },
+    { "key": "waTemplateName","value": "verification_code" },
+    { "key": "rcsSender",     "value": "104594471418892442531" },
+    { "key": "viberSender",   "value": "MyBrand" },
+    { "key": "emailSender",   "value": "email_fromAlex" },
+    { "key": "tgSender",      "value": "transit" },
+    { "key": "pushSender",    "value": "push_dev" },
+    { "key": "ttsSender",     "value": "905063565285" },
+    { "key": "webhook",       "value": "https://webhook.site/" }
+  ],
+  "item": [
+    {
+      "name": "1. Bootstrap",
+      "item": [
+        {
+          "name": "GET /channels",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/channels", "host": ["{{baseUrl}}"], "path": ["channels"] },
+            "header": [ { "key": "Accept", "value": "application/json" } ]
+          }
+        },
+        {
+          "name": "GET /senders",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/senders", "host": ["{{baseUrl}}"], "path": ["senders"] }
+          }
+        },
+        {
+          "name": "GET /balance",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/balance", "host": ["{{baseUrl}}"], "path": ["balance"] }
+          }
+        },
+        {
+          "name": "GET /templates (Email)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/templates?channel=7&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates"],
+              "query": [
+                { "key": "channel", "value": "7" },
+                { "key": "limit",   "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /wa_templates (APPROVED)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/wa_templates?status=APPROVED&limit=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["wa_templates"],
+              "query": [
+                { "key": "status", "value": "APPROVED" },
+                { "key": "limit",  "value": "100" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Send",
+      "item": [
+        {
+          "name": "POST /messages — SMS (plain)",
+          "event": [
+            { "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.messageId) {",
+                  "  pm.environment.set('lastMessageId', json.data.messageId);",
+                  "  console.log('lastMessageId set to', json.data.messageId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":   \"{{toPhone}}\",\n  \"channel\":   1,\n  \"senderId\":  \"{{smsSender}}\",\n  \"payload\":   { \"text\": \"Hello from Postman / OMNI_API\" },\n  \"webhook\":   \"{{webhook}}\",\n  \"clientInfo\":\"postman-collection\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages — WhatsApp template (OTP)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":  \"{{toPhone}}\",\n  \"channel\":  4,\n  \"senderId\": \"{{waSender}}\",\n  \"isOtp\":    true,\n  \"webhook\":  \"{{webhook}}\",\n  \"payload\": {\n    \"type\": \"template\",\n    \"template\": {\n      \"namespace\": \"{{waNamespace}}\",\n      \"name\":      \"{{waTemplateName}}\",\n      \"language\":  { \"policy\": \"deterministic\", \"code\": \"en_US\" },\n      \"components\": [\n        {\n          \"type\": \"body\",\n          \"parameters\": [\n            { \"type\": \"text\", \"text\": \"Booking.com\" },\n            { \"type\": \"text\", \"text\": \"123456\" }\n          ]\n        }\n      ]\n    }\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages — RCS (text)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":  \"{{toPhone}}\",\n  \"channel\":  2,\n  \"senderId\": \"{{rcsSender}}\",\n  \"webhook\":  \"{{webhook}}\",\n  \"payload\": { \"textMessage\": \"Hello from OMNI_API via RCS\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages — Viber (text+image+button)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":  \"{{toPhone}}\",\n  \"channel\":  3,\n  \"senderId\": \"{{viberSender}}\",\n  \"payload\": {\n    \"text\":          \"Summer sale -50%\",\n    \"imageUrl\":      \"https://example.com/images/sale.jpg\",\n    \"buttonUrl\":     \"https://example.com/store\",\n    \"buttonCaption\": \"Open store\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages — Email (HTML)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":  \"{{toEmail}}\",\n  \"channel\":  7,\n  \"senderId\": \"{{emailSender}}\",\n  \"webhook\":  \"{{webhook}}\",\n  \"payload\": {\n    \"subject\": \"Welcome\",\n    \"body\": {\n      \"rendered\": [\n        { \"contentType\": \"html\", \"content\": \"<html><body><h1>Hello</h1></body></html>\" }\n      ]\n    }\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages — Push (FCM)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":  \"{{toFcmToken}}\",\n  \"channel\":  10,\n  \"senderId\": \"{{pushSender}}\",\n  \"payload\": {\n    \"notification\": {\n      \"title\": \"Order shipped\",\n      \"body\":  \"Your order has shipped.\"\n    }\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages — TTS (voice)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":  \"{{toPhone}}\",\n  \"channel\":  11,\n  \"senderId\": \"{{ttsSender}}\",\n  \"payload\": {\n    \"text\":         \"Your verification code is 3 1 2 4 5\",\n    \"language\":     \"en\",\n    \"repeat_count\": 1\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /omnimessages — WA → SMS fallback",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/omnimessages", "host": ["{{baseUrl}}"], "path": ["omnimessages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact\":  \"{{toPhone}}\",\n  \"webhook\":  \"{{webhook}}\",\n  \"isOtp\":    true,\n  \"cooldown\": 86400,\n  \"messages\": [\n    {\n      \"channel\":   4,\n      \"contact\":   \"{{toPhone}}\",\n      \"senderId\":  \"{{waSender}}\",\n      \"successOn\": \"delivered\",\n      \"timeout\":   600,\n      \"payload\": {\n        \"type\": \"template\",\n        \"template\": {\n          \"namespace\": \"{{waNamespace}}\",\n          \"name\":      \"{{waTemplateName}}\",\n          \"language\":  { \"policy\": \"deterministic\", \"code\": \"en_US\" },\n          \"components\": [\n            { \"type\": \"body\",\n              \"parameters\": [\n                { \"type\": \"text\", \"text\": \"Booking.com\" },\n                { \"type\": \"text\", \"text\": \"123456\" }\n              ] }\n          ]\n        }\n      }\n    },\n    {\n      \"channel\":   1,\n      \"contact\":   \"{{toPhone}}\",\n      \"senderId\":  \"{{smsSender}}\",\n      \"successOn\": \"sent\",\n      \"payload\":   { \"text\": \"Your verification code is 123456\" }\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Verification (Telegram Gateway)",
+      "item": [
+        {
+          "name": "POST /messages — Telegram OTP",
+          "event": [
+            { "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.messageId) {",
+                  "  pm.environment.set('lastOtpMessageId', json.data.messageId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages", "host": ["{{baseUrl}}"], "path": ["messages"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\":  8,\n  \"contact\":  \"{{toPhone}}\",\n  \"senderId\": \"{{tgSender}}\",\n  \"isOtp\":    true,\n  \"webhook\":  \"{{webhook}}\",\n  \"payload\":  { \"code_length\": 5, \"ttl\": 300 }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages/verification",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages/verification", "host": ["{{baseUrl}}"], "path": ["messages","verification"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageId\": \"{{lastOtpMessageId}}\",\n  \"code\":      \"12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /messages/revoke",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/messages/revoke", "host": ["{{baseUrl}}"], "path": ["messages","revoke"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageId\": \"{{lastOtpMessageId}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Delivery status",
+      "item": [
+        {
+          "name": "GET /edrs?messageIds=",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/edrs?messageIds={{lastMessageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["edrs"],
+              "query": [ { "key": "messageIds", "value": "{{lastMessageId}}" } ]
+            }
+          }
+        },
+        {
+          "name": "GET /edrs?timeFrom=&timeTo=",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/edrs?timeFrom=2025-05-14T00:00:00Z&timeTo=2025-05-14T23:59:59Z&limit=100&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["edrs"],
+              "query": [
+                { "key": "timeFrom", "value": "2025-05-14T00:00:00Z" },
+                { "key": "timeTo",   "value": "2025-05-14T23:59:59Z" },
+                { "key": "limit",    "value": "100" },
+                { "key": "offset",   "value": "0" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

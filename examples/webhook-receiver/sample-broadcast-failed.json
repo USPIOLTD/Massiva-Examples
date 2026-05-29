@@ -1,0 +1,6 @@
+{
+  "status":      "FAILED",
+  "webhook":     "https://webhook.site/9a9a9a9a-9a9a-9a9a-9a9a-9a9a9a9a9a9a",
+  "broadcastId": 12346,
+  "message":     "All recipient phone numbers were rejected by moderation"
+}

@@ -1,0 +1,13 @@
+{
+  "event": "messageStatus",
+  "message": {
+    "messageId": "4aab1947-7a34-4efe-8c51-e9c8f9b1412b",
+    "omniTransactionId": "57f29fdd-1127-45b3-a7d5-260a831a4662",
+    "channel": 2,
+    "senderId": "emulator",
+    "status": "delivered",
+    "timestamp": "2023-09-08T15:30:00Z",
+    "contact": "905324546496",
+    "cost": "1.00"
+  }
+}

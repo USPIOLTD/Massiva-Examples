@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "Massiva Broadcast / Recipients / Payments",
+    "_postman_id": "f7e4b8e3-broadcast-recipient-payments-0001",
+    "description": "Postman collection for the Massiva Broadcast, Recipients and Payments APIs.\n\nReference: https://dev.massiva.com/\n\n## Setup\n1. Create a Postman environment with these variables:\n   - baseUrl: https://client.massiva.com/api/v1\n   - apiKey: <X-API-Key with scopes Broadcasts + Recipients>\n   - privateToken: <X-Private-Token for Payments (separate credential)>\n   - smsSender: MASSIVA\n   - toPhone: 905063565285\n   - tag: demo\n   - webhook: https://webhook.site/yourId\n   - templateId: <fill after creating a template>\n   - agreementId: <numeric agreement id>\n   - paymentId: <fill after creating a payment>\n\n## Auth layout\nCollection-level auth: X-API-Key (applies to Broadcast and Recipients folders).\nPayments folder overrides auth with header X-Private-Token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key",   "value": "X-API-Key",  "type": "string" },
+      { "key": "value", "value": "{{apiKey}}", "type": "string" },
+      { "key": "in",    "value": "header",     "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl",      "value": "https://client.massiva.com/api/v1" },
+    { "key": "apiKey",       "value": "" },
+    { "key": "privateToken", "value": "" },
+    { "key": "smsSender",    "value": "MASSIVA" },
+    { "key": "toPhone",      "value": "905063565285" },
+    { "key": "tag",          "value": "demo" },
+    { "key": "webhook",      "value": "https://webhook.site/" },
+    { "key": "templateId",   "value": "" },
+    { "key": "agreementId",  "value": "" },
+    { "key": "paymentId",    "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Broadcast",
+      "item": [
+        {
+          "name": "GET /broadcast/templates",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/broadcast/templates?limit=10&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["broadcast", "templates"],
+              "query": [
+                { "key": "limit",  "value": "10" },
+                { "key": "offset", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /broadcast/templates (Fallback SMS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.id) { pm.collectionVariables.set('templateId', String(data.id)); }",
+                  "pm.test('2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/broadcast/templates", "host": ["{{baseUrl}}"], "path": ["broadcast", "templates"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\":               \"Postman demo template\",\n  \"description\":        \"Created from Postman\",\n  \"extraRecipientList\": [],\n  \"filterList\":         [],\n  \"tags\":               [],\n  \"contentType\":        1,\n  \"content\": {\n    \"flowSteps\": [\n      {\n        \"channelType\":       1,\n        \"senderId\":          \"{{smsSender}}\",\n        \"contentPattern\":    \"Hello {{attribute.name}}, this is a demo broadcast.\",\n        \"deliveryCondition\": \"DELIVERY_SUCCESS\",\n        \"timeout\":           172800\n      }\n    ]\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /broadcast/templates/{id}",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/broadcast/templates/{{templateId}}", "host": ["{{baseUrl}}"], "path": ["broadcast", "templates", "{{templateId}}"] }
+          }
+        },
+        {
+          "name": "POST /broadcast/broadcasts (by templateId)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/broadcast/broadcasts", "host": ["{{baseUrl}}"], "path": ["broadcast", "broadcasts"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templateId\":     {{templateId}},\n  \"launchTime\":     \"\",\n  \"webhook\":        \"{{webhook}}\",\n  \"recipientsList\": [ { \"phoneNumber\": \"{{toPhone}}\" } ]\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /broadcast/broadcasts (inline SMS payload)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/broadcast/broadcasts", "host": ["{{baseUrl}}"], "path": ["broadcast", "broadcasts"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\":           \"Postman inline\",\n  \"description\":    \"Inline payload (no template)\",\n  \"launchTime\":     \"\",\n  \"webhook\":        \"{{webhook}}\",\n  \"recipientsList\": [ { \"phoneNumber\": \"{{toPhone}}\" } ],\n  \"payload\": {\n    \"contentType\":     1,\n    \"contentSettings\": {\n      \"flowSteps\": [\n        {\n          \"channelType\":       1,\n          \"senderId\":          \"{{smsSender}}\",\n          \"timeout\":           172800,\n          \"deliveryCondition\": \"SUBMIT_SUCCESS\",\n          \"contentPattern\":    \"Hello from Postman inline broadcast\"\n        }\n      ]\n    }\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /broadcast/templates/{id}",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/broadcast/templates/{{templateId}}", "host": ["{{baseUrl}}"], "path": ["broadcast", "templates", "{{templateId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Recipients",
+      "item": [
+        {
+          "name": "GET /recipient/attributes",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/recipient/attributes", "host": ["{{baseUrl}}"], "path": ["recipient", "attributes"] }
+          }
+        },
+        {
+          "name": "GET /recipient/attributes/types",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/recipient/attributes/types", "host": ["{{baseUrl}}"], "path": ["recipient", "attributes", "types"] }
+          }
+        },
+        {
+          "name": "POST /recipient/recipients (import)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/recipient/recipients", "host": ["{{baseUrl}}"], "path": ["recipient", "recipients"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipients\": [\n    { \"name\": \"Alice\", \"phoneNumber\": \"{{toPhone}}\", \"tags\": [\"{{tag}}\"], \"attributes\": { \"Age\": 30 } }\n  ],\n  \"tag\":  \"{{tag}}\",\n  \"type\": \"ENRICH\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /recipient/recipients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/recipient/recipients?limit=10&offset=0&tag={{tag}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["recipient", "recipients"],
+              "query": [
+                { "key": "limit",  "value": "10" },
+                { "key": "offset", "value": "0" },
+                { "key": "tag",    "value": "{{tag}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /recipient/recipients (update)",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{baseUrl}}/recipient/recipients", "host": ["{{baseUrl}}"], "path": ["recipient", "recipients"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{toPhone}}\",\n  \"name\":        \"Alice (updated)\",\n  \"tags\":        [\"{{tag}}-updated\"],\n  \"attributes\":  { \"Age\": 31 }\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /recipient/recipients",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/recipient/recipients", "host": ["{{baseUrl}}"], "path": ["recipient", "recipients"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{toPhone}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /recipient/tags",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/recipient/tags", "host": ["{{baseUrl}}"], "path": ["recipient", "tags"] }
+          }
+        },
+        {
+          "name": "GET /recipient/filters",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/recipient/filters", "host": ["{{baseUrl}}"], "path": ["recipient", "filters"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Payments (X-Private-Token)",
+      "description": "Payments uses a different credential. Folder-level auth overrides the collection-level X-API-Key.",
+      "auth": {
+        "type": "apikey",
+        "apikey": [
+          { "key": "key",   "value": "X-Private-Token", "type": "string" },
+          { "key": "value", "value": "{{privateToken}}", "type": "string" },
+          { "key": "in",    "value": "header",           "type": "string" }
+        ]
+      },
+      "item": [
+        {
+          "name": "POST /payments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.id) { pm.collectionVariables.set('paymentId', String(data.id)); }",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agreementId\":           {{agreementId}},\n  \"date\":                  \"2026-05-29 12:59:43+0000\",\n  \"referenceCode\":         \"TXN-POSTMAN-DEMO-001\",\n  \"direction\":             0,\n  \"paymentCurrencyAmount\": 100.00,\n  \"paymentCurrencyCode\":   \"USD\",\n  \"accountCurrencyAmount\": 100.00,\n  \"status\":                1,\n  \"description\":           \"Postman demo payment\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /payments/{id}",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/payments/{{paymentId}}", "host": ["{{baseUrl}}"], "path": ["payments", "{{paymentId}}"] }
+          }
+        },
+        {
+          "name": "PUT /payments/{id}",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{baseUrl}}/payments/{{paymentId}}", "host": ["{{baseUrl}}"], "path": ["payments", "{{paymentId}}"] },
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\":      1,\n  \"description\": \"Confirmed by Postman demo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /payments/{id}",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/payments/{{paymentId}}", "host": ["{{baseUrl}}"], "path": ["payments", "{{paymentId}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
