@@ -2,7 +2,7 @@
 
 Runnable examples for the **Massiva** messaging and BackOffice APIs: curl scripts, Postman collections, a local webhook receiver, and an end-to-end walk-through.
 
-**Full documentation, API reference, and sandbox access:** [Massiva Developer Portal](https://dev.massiva.com/)
+**Full documentation, API reference, and sandbox access:** [Massiva Developer Portal](https://client.massiva.com/)
 
 - **Base URL:** `https://client.massiva.com/api/v1`
 - **Auth:** `X-API-Key` for OMNI / Broadcast / Recipients; `X-Private-Token` for Payments
